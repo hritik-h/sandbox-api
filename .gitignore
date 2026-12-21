@@ -1,5 +1,14 @@
+# Secrets: your real token lives here, never in git.
+.env.local
+
+# Machine-specific Python environment (run.sh rebuilds it).
 .venv/
-.env
-data/
-workspaces/
 __pycache__/
+
+# Task history and Claude's files stay on your computer; only the empty folders are kept.
+data/*
+!data/.gitkeep
+workspaces/*
+!workspaces/.gitkeep
+
+.DS_Store

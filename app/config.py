@@ -10,7 +10,11 @@ from pathlib import Path
 from dotenv import load_dotenv
 
 BASE_DIR = Path(__file__).resolve().parent.parent
-ENV_FILE = BASE_DIR / ".env"
+ENV_FILE = BASE_DIR / ".env"  # defaults and placeholders, committed to git
+LOCAL_ENV_FILE = BASE_DIR / ".env.local"  # your real secrets, not committed
+# Neither file overrides variables already set in the environment, so loading
+# .env.local first makes its values win over the placeholders in .env.
+load_dotenv(LOCAL_ENV_FILE)
 load_dotenv(ENV_FILE)
 
 MIN_TOKEN_LENGTH = 24
@@ -64,8 +68,8 @@ def load_settings() -> Settings:
     token = _str("SANDBOX_API_TOKEN")
     if len(token) < MIN_TOKEN_LENGTH:
         raise RuntimeError(
-            f"SANDBOX_API_TOKEN must be set to a random string of at least "
-            f"{MIN_TOKEN_LENGTH} characters. Generate one with:\n"
+            f"SANDBOX_API_TOKEN must be set in .env.local to a random string of at least "
+            f"{MIN_TOKEN_LENGTH} characters (./run.sh creates one for you). Or generate one with:\n"
             '  python3 -c "import secrets; print(secrets.token_urlsafe(32))"'
         )
 

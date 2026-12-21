@@ -14,7 +14,7 @@ import signal
 from collections import deque
 from typing import Any
 
-from .config import ENV_FILE, Settings
+from .config import ENV_FILE, LOCAL_ENV_FILE, Settings
 from .models import Task, TaskEvent, TaskStatus, utcnow
 from .store import TaskStore
 
@@ -187,7 +187,7 @@ class TaskRunner:
             },
             "filesystem": {
                 # Keep shell commands away from this app's secrets and task records.
-                "denyRead": [str(s.data_dir), str(ENV_FILE)],
+                "denyRead": [str(s.data_dir), str(ENV_FILE), str(LOCAL_ENV_FILE)],
             },
             "credentials": {
                 "envVars": [{"name": name, "mode": "deny"} for name in SANDBOX_HIDDEN_ENV_VARS],

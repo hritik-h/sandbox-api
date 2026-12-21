@@ -20,7 +20,7 @@ Claude Code, but not offer your Claude login to other people through your own ap
 |---|---|
 | Shell commands | Run without asking, **inside the OS sandbox** (Seatbelt on macOS, bubblewrap on Linux). They can't ask to run outside it. If the sandbox can't start, the task fails instead of running unsandboxed. |
 | Writing files | Only inside the task's workspace folder. |
-| Reading files | Claude's file tools are limited to the workspace. Shell commands can't read this app's `.env` or `data/`, or common credential folders such as `~/.ssh`. |
+| Reading files | Claude's file tools are limited to the workspace. Shell commands can't read this app's `.env`, `.env.local` or `data/`, or common credential folders such as `~/.ssh`. |
 | Network from shell commands | Blocked, except for hosts you list in `SANDBOX_ALLOWED_DOMAINS`. |
 | Secrets | `CLAUDE_CODE_OAUTH_TOKEN` and `SANDBOX_API_TOKEN` are configured to be hidden from shell commands. The self-test below checks this. |
 | Web | `WebSearch` is on. `WebFetch` is off by default, because it fetches from the server outside the sandbox. |
@@ -34,11 +34,12 @@ Claude Code, but not offer your Claude login to other people through your own ap
 
 You need [Claude Code](https://code.claude.com/) (the `claude` command), Python 3.10 or newer, and [uv](https://docs.astral.sh/uv/).
 
-```bash
-cp .env.example .env        # then set SANDBOX_API_TOKEN (see the comment in the file)
-```
+Settings are split into two files:
 
-`run.sh` creates the Python environment (`.venv`) the first time it runs, and again if the folder has moved.
+- `.env` is committed to git. It holds the defaults, and a placeholder (`CHANGE_ME`) where the token goes. Change settings such as `MODEL` or `SANDBOX_ALLOWED_DOMAINS` here.
+- `.env.local` is **not** committed. It holds your real secrets and overrides anything in `.env`. `run.sh` creates it on first run with a random `SANDBOX_API_TOKEN`. To see your token, run `cat .env.local`.
+
+`run.sh` also creates the Python environment (`.venv`) the first time it runs, and again if the folder has moved.
 
 Sign Claude Code in with your subscription. This opens your browser:
 
@@ -46,7 +47,7 @@ Sign Claude Code in with your subscription. This opens your browser:
 claude auth login
 ```
 
-On a server with no browser, run `claude setup-token` on any computer instead, and put the token it prints into `.env` as `CLAUDE_CODE_OAUTH_TOKEN`.
+On a server with no browser, run `claude setup-token` on any computer instead, and put the token it prints into `.env.local` as `CLAUDE_CODE_OAUTH_TOKEN=...`.
 
 On Linux, also run `sudo apt-get install bubblewrap socat` for the sandbox.
 
@@ -109,4 +110,6 @@ This setup only works when your phone and the computer share a network. To reach
 - `app/main.py`: endpoints and token check
 - `app/runner.py`: runs `claude -p` with the sandbox and permission settings
 - `app/store.py`: keeps tasks as JSON files in `data/tasks/`, so they survive restarts
-- `app/config.py`: settings from `.env` (see `.env.example`)
+- `.env` / `.env.local`: settings with placeholders (committed) / your secrets (not committed)
+- `data/`, `workspaces/`: task records and Claude's files (only the empty folders are committed)
+- `app/config.py`: reads the settings
