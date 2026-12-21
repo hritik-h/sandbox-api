@@ -68,7 +68,7 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
-_bearer = HTTPBearer(auto_error=False, description="The SANDBOX_API_TOKEN from the server's .env")
+_bearer = HTTPBearer(auto_error=False, description="The SANDBOX_API_TOKEN from the server's .env.local")
 
 
 def require_token(

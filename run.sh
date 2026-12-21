@@ -11,8 +11,18 @@ if ! .venv/bin/python -c "import fastapi, uvicorn, dotenv" >/dev/null 2>&1; then
     echo "Setup failed. Install uv (https://docs.astral.sh/uv/) and try again."; exit 1; }
 fi
 
-if [ ! -f .env ]; then
-  echo "No .env file yet. Copy .env.example to .env and set SANDBOX_API_TOKEN."; exit 1
+# Your real token lives in .env.local (not in git). Add one on first run.
+if ! grep -q "^SANDBOX_API_TOKEN=.\{24,\}" .env.local 2>/dev/null; then
+  TOKEN=$(.venv/bin/python -c "import secrets; print(secrets.token_urlsafe(32))") || exit 1
+  (
+    umask 077
+    if [ ! -f .env.local ]; then
+      echo "# Your real secrets. This file is NOT committed to git (see .gitignore)." > .env.local
+      echo "# Values here override the placeholders and defaults in .env." >> .env.local
+    fi
+    echo "SANDBOX_API_TOKEN=$TOKEN" >> .env.local
+  )
+  echo "Added a new random SANDBOX_API_TOKEN to .env.local. To see it:  cat .env.local"
 fi
 
 IP=$(ipconfig getifaddr en0 2>/dev/null || ipconfig getifaddr en1 2>/dev/null || hostname -I 2>/dev/null | awk '{print $1}')
